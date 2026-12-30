@@ -16,10 +16,12 @@ snickerdoodle_studio_out/
 *.pth
 *.wav
 *.mp3
+!docs/assets/clips/*.mp3
 *.flac
 *.png
 !assets/*.png
 !assets/*.mp4
+!docs/assets/*.png
 *.npz
 *.npy
 *.onnx
