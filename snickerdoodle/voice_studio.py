@@ -175,444 +175,522 @@ HTML_PAGE = r"""<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Snickerdoodle Voice Layer Studio | Live AMD XDNA 2 NPU</title>
+  <title>snickerdoodle</title>
   <style>
     :root {
-      --bg-light: #f6f7fb;
-      --bg-dark: #0f1117;
-      --surface-light: #ffffff;
-      --surface-dark: #171a23;
-      --surface2-light: #edf0f7;
-      --surface2-dark: #1f2431;
-      --border-light: #d5dbe8;
-      --border-dark: #2c3345;
-      --text-light: #121622;
-      --text-dark: #eef1f8;
-      --muted-light: #525d73;
-      --muted-dark: #97a3bb;
-      --accent-light: #4f46e5;
-      --accent-dark: #818cf8;
-      --accent-text-light: #ffffff;
-      --accent-text-dark: #0d1024;
-      --ok-light: #0f766e;
-      --ok-dark: #2dd4bf;
+      --bg-l: #fafafa;
+      --bg-d: #0e0f12;
+      --surf-l: #ffffff;
+      --surf-d: #14161a;
+      --line-l: #e5e7eb;
+      --line-d: #23262e;
+      --fg-l: #111318;
+      --fg-d: #eceef2;
+      --muted-l: #6b7280;
+      --muted-d: #8b92a1;
+      --ink-l: #111318;
+      --ink-d: #eceef2;
+      --inv-l: #ffffff;
+      --inv-d: #0e0f12;
+      --err-l: #b91c1c;
+      --err-d: #f87171;
 
-      --bg: var(--bg-light);
-      --surface: var(--surface-light);
-      --surface2: var(--surface2-light);
-      --border: var(--border-light);
-      --text: var(--text-light);
-      --muted: var(--muted-light);
-      --accent: var(--accent-light);
-      --accent-text: var(--accent-text-light);
-      --ok: var(--ok-light);
+      --bg: var(--bg-l);
+      --surf: var(--surf-l);
+      --line: var(--line-l);
+      --fg: var(--fg-l);
+      --muted: var(--muted-l);
+      --ink: var(--ink-l);
+      --inv: var(--inv-l);
+      --err: var(--err-l);
 
       @media (prefers-color-scheme: dark) {
-        --bg: var(--bg-dark);
-        --surface: var(--surface-dark);
-        --surface2: var(--surface2-dark);
-        --border: var(--border-dark);
-        --text: var(--text-dark);
-        --muted: var(--muted-dark);
-        --accent: var(--accent-dark);
-        --accent-text: var(--accent-text-dark);
-        --ok: var(--ok-dark);
+        --bg: var(--bg-d);
+        --surf: var(--surf-d);
+        --line: var(--line-d);
+        --fg: var(--fg-d);
+        --muted: var(--muted-d);
+        --ink: var(--ink-d);
+        --inv: var(--inv-d);
+        --err: var(--err-d);
       }
 
       @supports (color: light-dark(white, black)) {
-        --bg: light-dark(var(--bg-light), var(--bg-dark));
-        --surface: light-dark(var(--surface-light), var(--surface-dark));
-        --surface2: light-dark(var(--surface2-light), var(--surface2-dark));
-        --border: light-dark(var(--border-light), var(--border-dark));
-        --text: light-dark(var(--text-light), var(--text-dark));
-        --muted: light-dark(var(--muted-light), var(--muted-dark));
-        --accent: light-dark(var(--accent-light), var(--accent-dark));
-        --accent-text: light-dark(var(--accent-text-light), var(--accent-text-dark));
-        --ok: light-dark(var(--ok-light), var(--ok-dark));
+        --bg: light-dark(var(--bg-l), var(--bg-d));
+        --surf: light-dark(var(--surf-l), var(--surf-d));
+        --line: light-dark(var(--line-l), var(--line-d));
+        --fg: light-dark(var(--fg-l), var(--fg-d));
+        --muted: light-dark(var(--muted-l), var(--muted-d));
+        --ink: light-dark(var(--ink-l), var(--ink-d));
+        --inv: light-dark(var(--inv-l), var(--inv-d));
+        --err: light-dark(var(--err-l), var(--err-d));
       }
 
       color-scheme: light dark;
-      accent-color: var(--accent);
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      accent-color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
     }
 
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
       background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
+      color: var(--fg);
+      font-size: 14px;
+      line-height: 1.5;
       min-block-size: 100dvb;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
     }
 
     :where(a:any-link, button, input, select, textarea, summary):focus-visible {
-      outline: 2.5px solid var(--accent);
+      outline: 2px solid var(--ink);
       outline-offset: 2px;
     }
 
     header {
-      background: var(--surface);
-      border-block-end: 1px solid var(--border);
-      padding-block: 0.85rem;
-      padding-inline: 1.25rem;
+      border-block-end: 1px solid var(--line);
+    }
+
+    .header-inner {
+      max-inline-size: 1240px;
+      margin-inline: auto;
       display: flex;
-      flex-wrap: wrap;
       align-items: safe center;
       justify-content: space-between;
-      gap: 0.75rem;
+      gap: 1rem;
+      padding-block: 0.85rem;
+      padding-inline: 1.75rem;
     }
 
     h1 {
       margin: 0;
-      font-size: 1.15rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
     }
 
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      padding-block: 0.25rem;
-      padding-inline: 0.65rem;
-      border-radius: 999px;
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      font-size: 0.8rem;
-      color: var(--ok);
-      font-weight: 600;
+    .top-actions {
+      display: flex;
+      align-items: safe center;
+      gap: 1.25rem;
+    }
+
+    .backend-meta {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
     }
 
     main {
       display: grid;
-      grid-template-columns: minmax(320px, 1.05fr) minmax(340px, 1.25fr);
-      gap: 1rem;
-      padding: 1rem 1.25rem 2rem;
-      max-inline-size: 1520px;
+      grid-template-columns: minmax(320px, 1.2fr) minmax(300px, 0.8fr);
+      min-block-size: 0;
+      max-inline-size: 1240px;
+      inline-size: 100%;
       margin-inline: auto;
     }
 
-    @media (max-width: 960px) {
+    @media (max-width: 860px) {
       main { grid-template-columns: 1fr; }
+      .pane-right { border-inline-start: 0; border-block-start: 1px solid var(--line); }
     }
 
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1rem;
+    .pane-left,
+    .pane-right {
+      padding-block: 1.75rem;
+      padding-inline: 1.75rem;
       display: flex;
       flex-direction: column;
-      gap: 0.85rem;
+      gap: 1.25rem;
       min-inline-size: 0;
     }
 
-    h2 {
-      margin: 0;
-      font-size: 0.98rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-    }
-
-    .hint {
-      margin: 0;
-      font-size: 0.82rem;
-      color: var(--muted);
+    .pane-right {
+      border-inline-start: 1px solid var(--line);
     }
 
     textarea#script-input {
       inline-size: 100%;
-      min-block-size: 138px;
+      min-block-size: 144px;
       resize: vertical;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface2);
-      color: var(--text);
-      padding: 0.7rem 0.8rem;
+      padding: 0.85rem 0.95rem;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--surf);
+      color: var(--fg);
       font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-      font-size: 0.88rem;
-      line-height: 1.5;
+      font-size: 0.84rem;
+      line-height: 1.65;
     }
 
-    .toolbar {
+    .action-row {
       display: flex;
       flex-wrap: wrap;
       align-items: safe center;
-      gap: 0.55rem;
+      gap: 0.75rem;
     }
 
     button {
       cursor: pointer;
-      min-block-size: 34px;
-      padding-block: 0.4rem;
+      min-block-size: 32px;
+      padding-block: 0.35rem;
       padding-inline: 0.85rem;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface2);
-      color: var(--text);
-      font-weight: 600;
-      font-size: 0.84rem;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--fg);
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+
+    button:not(.tab-btn):not(.primary):not(.ghost):hover:not(:disabled) {
+      border-color: var(--muted);
     }
 
     button.primary {
-      background: var(--accent);
-      color: var(--accent-text);
+      background: var(--ink);
+      color: var(--inv);
+      border-color: var(--ink);
+    }
+
+    button.primary:hover:not(:disabled) {
+      opacity: 0.86;
+    }
+
+    button.ghost {
       border-color: transparent;
+      color: var(--muted);
+      padding-inline: 0.45rem;
+    }
+
+    button.ghost:hover:not(:disabled) {
+      color: var(--fg);
     }
 
     button:disabled {
-      opacity: 0.55;
+      opacity: 0.45;
       cursor: progress;
     }
 
-    a.dl-link {
-      margin-inline-start: auto;
+    a.quiet-link {
       font-size: 0.82rem;
-      color: var(--accent);
+      color: var(--muted);
       text-decoration: none;
-      font-weight: 600;
-      min-block-size: 34px;
+      min-block-size: 32px;
       display: inline-flex;
       align-items: center;
     }
-    a.dl-link:hover { text-decoration: underline; }
 
-    .status-bar {
-      font-size: 0.82rem;
-      color: var(--muted);
-      min-block-size: 1.3em;
+    a.quiet-link:hover {
+      color: var(--fg);
+      text-decoration: underline;
+    }
+
+    .error-msg {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--err);
+    }
+
+    .error-msg:empty {
+      display: none;
     }
 
     audio {
       inline-size: 100%;
       display: block;
-      block-size: 40px;
+      block-size: 36px;
     }
 
     .line-list {
       list-style: none;
       margin: 0;
       padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
+      border-block-start: 1px solid var(--line);
     }
 
     .line-item {
-      border: 1px solid var(--border);
-      background: var(--surface2);
-      border-radius: 9px;
-      padding: 0.6rem 0.75rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: safe center;
-      gap: 0.55rem;
-      transition: border-color 0.15s ease;
+      display: grid;
+      grid-template-columns: 92px 1fr auto;
+      align-items: baseline;
+      gap: 0.4rem 0.9rem;
+      padding-block: 0.75rem;
+      padding-inline-start: 0.75rem;
+      border-block-end: 1px solid var(--line);
+      border-inline-start: 2px solid transparent;
     }
 
     .line-item.active {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 1px var(--accent);
+      border-inline-start-color: var(--ink);
     }
 
-    .spk-pill {
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 0.18rem 0.55rem;
-      border-radius: 999px;
-      background: var(--accent);
-      color: var(--accent-text);
-      flex-shrink: 0;
+    .line-spk {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .line-text {
-      flex: 1 1 180px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       min-inline-size: 0;
     }
 
-    .line-meta {
+    .line-ops {
+      display: flex;
+      align-items: center;
+      gap: 0.15rem;
+      white-space: nowrap;
+    }
+
+    .line-num {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
       font-size: 0.74rem;
       color: var(--muted);
-      inline-size: 100%;
+      font-variant-numeric: tabular-nums;
+      margin-inline-end: 0.35rem;
+    }
+
+    .tab-bar {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
+      gap: 0.25rem 1.25rem;
+      border-block-end: 1px solid var(--line);
+    }
+
+    .tab-btn {
+      border: 0;
+      border-radius: 0;
+      border-block-end: 2px solid transparent;
+      padding-block: 0.45rem;
+      padding-inline: 0;
+      margin-block-end: -1px;
+      color: var(--muted);
+      background: transparent;
+      font-size: 0.86rem;
+      font-weight: 500;
+      min-block-size: 36px;
+    }
+
+    .tab-btn:hover { color: var(--fg); }
+
+    .tab-btn[aria-selected="true"] {
+      color: var(--fg);
+      border-block-end-color: var(--ink);
+      font-weight: 600;
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: safe center;
+      justify-content: space-between;
       gap: 0.75rem;
     }
 
-    .cast-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 0.8rem;
+    .preset-group {
+      display: inline-flex;
+      gap: 0.4rem;
+    }
+
+    .controls-sheet {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
       overflow-y: auto;
       scrollbar-gutter: stable;
     }
 
-    .char-card {
-      border: 1px solid var(--border);
-      background: var(--surface2);
-      border-radius: 10px;
-      padding: 0.8rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.55rem;
-    }
-
-    .char-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: safe center;
-      justify-content: space-between;
-      gap: 0.4rem;
-    }
-
-    .char-head h3 {
-      margin: 0;
-      font-size: 0.96rem;
-    }
-
-    .char-head select {
-      min-block-size: 28px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      padding-inline: 0.4rem;
-      font-size: 0.78rem;
-    }
-
     .slider-row {
       display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 0.15rem 0.5rem;
+      grid-template-columns: 128px 1fr 56px;
       align-items: center;
+      gap: 0.75rem;
     }
 
     .slider-row label {
-      font-size: 0.78rem;
-      font-weight: 600;
-    }
-
-    .slider-val {
-      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-      font-size: 0.76rem;
+      font-size: 0.82rem;
       color: var(--muted);
     }
 
     .slider-row input[type="range"] {
-      grid-column: 1 / -1;
       inline-size: 100%;
       min-block-size: 24px;
       margin: 0;
     }
 
-    @supports not (accent-color: #4f46e5) {
+    .slider-val {
+      text-align: end;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--fg);
+    }
+
+    .select-row {
+      display: grid;
+      grid-template-columns: 128px 1fr;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .select-row label {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .select-row select {
+      min-block-size: 30px;
+      padding-inline: 0.5rem;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--fg);
+      font: inherit;
+      font-size: 0.82rem;
+    }
+
+    @supports not (accent-color: #111318) {
       input[type="range"] {
         -webkit-appearance: none;
         appearance: none;
         background: transparent;
       }
       input[type="range"]::-webkit-slider-runnable-track {
-        block-size: 6px;
-        background: var(--border);
-        border-radius: 4px;
+        block-size: 4px;
+        background: var(--line);
+        border-radius: 2px;
       }
       input[type="range"]::-webkit-slider-thumb {
         -webkit-appearance: none;
-        block-size: 16px;
-        inline-size: 16px;
+        block-size: 14px;
+        inline-size: 14px;
         border-radius: 50%;
-        background: var(--accent);
+        background: var(--ink);
         margin-block-start: -5px;
       }
     }
 
     details {
-      border-block-start: 1px solid var(--border);
-      padding-block-start: 0.45rem;
+      margin-block-start: 0.5rem;
+      padding-block-start: 0.75rem;
+      border-block-start: 1px solid var(--line);
     }
 
     summary {
       cursor: pointer;
-      font-size: 0.78rem;
-      font-weight: 600;
+      font-size: 0.8rem;
       color: var(--muted);
-      min-block-size: 24px;
-      display: flex;
-      align-items: center;
+      padding-block: 0.25rem;
+    }
+
+    summary:hover {
+      color: var(--fg);
+    }
+
+    .preset-btn {
+      color: var(--muted);
+    }
+
+    .preset-btn[aria-pressed="true"] {
+      color: var(--fg);
+      border-color: var(--muted);
     }
 
     .adv-body {
-      margin-block-start: 0.45rem;
+      margin-block-start: 0.7rem;
       display: flex;
       flex-direction: column;
-      gap: 0.45rem;
+      gap: 0.65rem;
     }
   </style>
 </head>
 <body>
   <header>
-    <h1>Snickerdoodle Voice Layer Studio</h1>
-    <span class="badge" id="backend-badge">Loading...</span>
+    <div class="header-inner">
+      <h1>snickerdoodle</h1>
+      <div class="top-actions">
+        <span id="backend-meta" class="backend-meta"></span>
+        <a id="download-scene" class="quiet-link" href="/audio/scene" download="snickerdoodle.wav">Download WAV</a>
+      </div>
+    </div>
   </header>
 
   <main>
-    <section class="panel" aria-labelledby="script-heading">
-      <h2 id="script-heading">Dialogue Script &amp; Scene Player</h2>
-      <p class="hint">Format: <code>[Character] "Line..."</code> — repeated letters like <code>Mommmm</code> / <code>Pleaseeee</code> automatically stretch duration, and <code>...</code> inserts dramatic pauses.</p>
-      <label for="script-input" class="hint">Script lines</label>
+    <div class="pane-left">
+      <label for="script-input" class="visually-hidden">Dialogue script</label>
       <textarea id="script-input" spellcheck="true"></textarea>
-      <div class="toolbar">
-        <button type="button" class="primary" id="render-all-btn">Render Full Scene (NPU)</button>
-        <button type="button" id="sync-cast-btn">Sync Characters</button>
-        <a id="download-scene" class="dl-link" href="/audio/scene" download="snickerdoodle_scene.wav">Download Scene WAV</a>
+      <div class="action-row">
+        <button type="button" class="primary" id="render-all-btn">Render</button>
+        <button type="button" class="ghost" id="export-json-btn">Copy cast JSON</button>
+        <span id="timing-meta" class="backend-meta" style="margin-inline-start: auto;"></span>
       </div>
-      <div id="status" class="status-bar" role="status" aria-live="polite">Ready.</div>
-      <audio id="scene-audio" controls aria-label="Full stitched scene playback"></audio>
-      <ul id="line-list" class="line-list" aria-label="Dialogue lines"></ul>
-    </section>
+      <p id="error-msg" class="error-msg" role="alert"></p>
+      <audio id="scene-audio" controls aria-label="Full rendered scene"></audio>
+      <ul id="line-list" class="line-list" aria-label="Script lines"></ul>
+    </div>
 
-    <section class="panel" aria-labelledby="cast-heading">
-      <h2 id="cast-heading">
-        <span>Character Voice Layer Controls</span>
-        <button type="button" id="export-json-btn">Copy Cast JSON</button>
-      </h2>
-      <p class="hint">Source-filter vocal-tract formant scaling, pitch register, tonal warmth, breathiness, and optional neural trait blending — runs on top of Snickerdoodle G3 + G4 v2.1 without losing expressivity.</p>
-      <div id="cast-grid" class="cast-grid"></div>
-    </section>
+    <div class="pane-right">
+      <div id="tab-bar" class="tab-bar" role="tablist" aria-label="Speakers"></div>
+      <div id="controls-panel" class="controls-sheet" role="tabpanel"></div>
+    </div>
   </main>
 
   <script>
     const SLIDERS = [
-      { key: "pitch_st",      label: "Pitch Register",    min: -9.5, max: 7.5,  step: 0.1, unit: " st" },
-      { key: "formant_ratio", label: "Vocal Tract (Formant)", min: 0.80, max: 1.22, step: 0.01, unit: "x" },
-      { key: "pitch_range",   label: "Pitch Dynamics",    min: 0.60, max: 1.45, step: 0.02, unit: "x" },
-      { key: "speed",         label: "Speaking Speed",    min: 0.75, max: 1.30, step: 0.01, unit: "x" },
-      { key: "expressivity",  label: "Expressivity",      min: 0.50, max: 1.50, step: 0.02, unit: "x" },
-      { key: "warmth_db",     label: "Chest Warmth",      min: -4.0, max: 5.0,  step: 0.2,  unit: " dB" },
-      { key: "presence_db",   label: "Presence / Air",    min: -4.0, max: 4.0,  step: 0.2,  unit: " dB" },
-      { key: "breath_delta",  label: "Breathiness",       min: -0.20, max: 0.25, step: 0.01, unit: "" },
-      { key: "pause_after_ms",label: "Pause After Line",  min: 80,   max: 700,  step: 20,   unit: " ms" },
-      { key: "volume_db",     label: "Line Volume",       min: -6.0, max: 6.0,  step: 0.2,  unit: " dB" },
+      { key: "pitch_st",       label: "Pitch",         min: -9.5, max: 7.5,  step: 0.1,  unit: " st" },
+      { key: "formant_ratio",  label: "Vocal tract",   min: 0.80, max: 1.22, step: 0.01, unit: "×" },
+      { key: "pitch_range",    label: "Dynamics",      min: 0.60, max: 1.45, step: 0.02, unit: "×" },
+      { key: "speed",          label: "Speed",         min: 0.75, max: 1.30, step: 0.01, unit: "×" },
+      { key: "expressivity",   label: "Expressivity",  min: 0.50, max: 1.50, step: 0.02, unit: "×" },
+      { key: "warmth_db",      label: "Warmth",        min: -4.0, max: 5.0,  step: 0.2,  unit: " dB" },
+      { key: "presence_db",    label: "Presence",      min: -4.0, max: 4.0,  step: 0.2,  unit: " dB" },
+      { key: "breath_delta",   label: "Breathiness",   min: -0.20, max: 0.25, step: 0.01, unit: "" },
+      { key: "pause_after_ms", label: "Pause",         min: 80,   max: 700,  step: 20,   unit: " ms" },
+      { key: "volume_db",      label: "Volume",        min: -6.0, max: 6.0,  step: 0.2,  unit: " dB" },
     ];
     const ADV_SLIDERS = [
-      { key: "trait_mix",   label: "Neural Trait Blend", min: 0.0, max: 0.75, step: 0.05, unit: "" },
-      { key: "femininity",  label: "Trait Femininity",   min: -1.0, max: 1.0, step: 0.05, unit: "" },
-      { key: "gravel",      label: "Trait Gravel",       min: 0.0, max: 1.0,  step: 0.05, unit: "" },
-      { key: "breathiness", label: "Trait Airiness",     min: 0.0, max: 1.0,  step: 0.05, unit: "" },
+      { key: "trait_mix",   label: "Trait blend",  min: 0.0,  max: 0.75, step: 0.01, unit: "" },
+      { key: "femininity",  label: "Femininity",   min: -1.0, max: 1.0,  step: 0.01, unit: "" },
+      { key: "gravel",      label: "Gravel",       min: 0.0,  max: 1.0,  step: 0.01, unit: "" },
+      { key: "breathiness", label: "Airiness",     min: 0.0,  max: 1.0,  step: 0.01, unit: "" },
     ];
 
     let state = { script: "", cast: {}, lines: [], archetypes: {}, accents: [], version: 0 };
+    let activeSpeaker = "";
+    let renderedSpeakersKey = "";
     const lineAudio = new Audio();
     const sceneAudio = document.getElementById("scene-audio");
-    const statusEl = document.getElementById("status");
     const scriptInput = document.getElementById("script-input");
     const renderAllBtn = document.getElementById("render-all-btn");
+    const errorEl = document.getElementById("error-msg");
+    const timingEl = document.getElementById("timing-meta");
 
-    function setStatus(msg) { statusEl.textContent = msg; }
+    function showError(msg) { errorEl.textContent = msg || ""; }
+
+    function setActiveLine(index) {
+      for (const el of document.querySelectorAll(".line-item")) {
+        el.classList.toggle("active", Number(el.dataset.index) === index);
+      }
+    }
 
     function parseSpeakers(text) {
       const spks = [];
@@ -620,7 +698,7 @@ HTML_PAGE = r"""<!doctype html>
         const s = raw.trim();
         if (!s) continue;
         const m = s.match(/^\[([^\]]+)\]/) || s.match(/^([A-Za-z0-9 _-]+):/);
-        const name = m ? m[1].trim() : "Narrator";
+        const name = m ? m[1].trim() : "Speaker";
         if (!spks.includes(name)) spks.push(name);
       }
       return spks;
@@ -629,7 +707,22 @@ HTML_PAGE = r"""<!doctype html>
     function fmtVal(val, unit) {
       const n = Number(val);
       if (unit === " ms") return `${Math.round(n)}${unit}`;
-      return `${n >= 0 && (unit === " st" || unit === " dB") ? "+" : ""}${n.toFixed(unit === "x" || unit === "" ? 2 : 1)}${unit}`;
+      const sign = n > 0 && (unit === " st" || unit === " dB") ? "+" : "";
+      const digits = (unit === "×" || unit === "") ? 2 : 1;
+      return `${sign}${n.toFixed(digits)}${unit}`;
+    }
+
+    function ensureSpeakers() {
+      const spks = parseSpeakers(scriptInput.value);
+      for (const spk of spks) {
+        if (!state.cast[spk]) {
+          state.cast[spk] = { ...state.archetypes["Female"], name: spk };
+        }
+      }
+      if (!activeSpeaker || !spks.includes(activeSpeaker)) {
+        activeSpeaker = spks[0] || "";
+      }
+      return spks;
     }
 
     function buildSlider(charName, spec, curVal) {
@@ -639,9 +732,6 @@ HTML_PAGE = r"""<!doctype html>
       const lbl = document.createElement("label");
       lbl.htmlFor = id;
       lbl.textContent = spec.label;
-      const valSpan = document.createElement("span");
-      valSpan.className = "slider-val";
-      valSpan.textContent = fmtVal(curVal, spec.unit);
       const inp = document.createElement("input");
       inp.type = "range";
       inp.id = id;
@@ -649,89 +739,127 @@ HTML_PAGE = r"""<!doctype html>
       inp.max = spec.max;
       inp.step = spec.step;
       inp.value = curVal;
+      const valSpan = document.createElement("span");
+      valSpan.className = "slider-val";
+      valSpan.textContent = fmtVal(curVal, spec.unit);
       inp.addEventListener("input", () => {
         const v = spec.unit === " ms" ? parseInt(inp.value, 10) : parseFloat(inp.value);
         state.cast[charName][spec.key] = v;
         valSpan.textContent = fmtVal(v, spec.unit);
+        updatePresetButtons();
       });
-      row.append(lbl, valSpan, inp);
+      row.append(lbl, inp, valSpan);
       return row;
     }
 
-    function renderCastCards() {
-      const grid = document.getElementById("cast-grid");
-      grid.innerHTML = "";
-      const activeSpeakers = parseSpeakers(scriptInput.value);
-      for (const spk of activeSpeakers) {
-        if (!state.cast[spk]) {
-          state.cast[spk] = { ...state.archetypes["Female"], name: spk };
-        }
-        const prof = state.cast[spk];
-        const card = document.createElement("article");
-        card.className = "char-card";
-
-        const head = document.createElement("div");
-        head.className = "char-head";
-        const h3 = document.createElement("h3");
-        h3.textContent = spk;
-
-        const presetSel = document.createElement("select");
-        presetSel.setAttribute("aria-label", `Apply voice archetype to ${spk}`);
-        const defOpt = document.createElement("option");
-        defOpt.value = "";
-        defOpt.textContent = "Base preset…";
-        presetSel.appendChild(defOpt);
-        for (const archName of Object.keys(state.archetypes)) {
-          const opt = document.createElement("option");
-          opt.value = archName;
-          opt.textContent = archName;
-          presetSel.appendChild(opt);
-        }
-        presetSel.addEventListener("change", () => {
-          if (!presetSel.value) return;
-          Object.assign(state.cast[spk], state.archetypes[presetSel.value]);
-          renderCastCards();
-          setStatus(`Applied "${presetSel.value}" archetype to ${spk}. Click Render to hear it.`);
-        });
-
-        head.append(h3, presetSel);
-        card.appendChild(head);
-
-        for (const spec of SLIDERS) {
-          card.appendChild(buildSlider(spk, spec, prof[spec.key] ?? 0));
-        }
-
-        const det = document.createElement("details");
-        const sum = document.createElement("summary");
-        sum.textContent = "Advanced Neural Trait Blend & Accent";
-        const adv = document.createElement("div");
-        adv.className = "adv-body";
-        for (const spec of ADV_SLIDERS) {
-          adv.appendChild(buildSlider(spk, spec, prof[spec.key] ?? 0));
-        }
-        const accId = `acc-${spk.replace(/\W+/g, "_")}`;
-        const accRow = document.createElement("div");
-        accRow.className = "slider-row";
-        const accLbl = document.createElement("label");
-        accLbl.htmlFor = accId;
-        accLbl.textContent = "Accent (when Blend > 0)";
-        const accSel = document.createElement("select");
-        accSel.id = accId;
-        for (const a of state.accents) {
-          const o = document.createElement("option");
-          o.value = a;
-          o.textContent = a;
-          if ((prof.accent || "american") === a) o.selected = true;
-          accSel.appendChild(o);
-        }
-        accSel.addEventListener("change", () => { state.cast[spk].accent = accSel.value; });
-        accRow.append(accLbl, accSel);
-        adv.appendChild(accRow);
-        det.append(sum, adv);
-        card.appendChild(det);
-
-        grid.appendChild(card);
+    function matchesPreset(prof, preset) {
+      for (const spec of [...SLIDERS, ...ADV_SLIDERS]) {
+        if (Math.abs(Number(prof[spec.key] ?? 0) - Number(preset[spec.key] ?? 0)) > 1e-3) return false;
       }
+      return (prof.accent || "american") === (preset.accent || "american");
+    }
+
+    function updatePresetButtons() {
+      const prof = state.cast[activeSpeaker];
+      if (!prof) return;
+      for (const btn of document.querySelectorAll(".preset-btn")) {
+        const preset = state.archetypes[btn.dataset.preset];
+        btn.setAttribute("aria-pressed", preset && matchesPreset(prof, preset) ? "true" : "false");
+      }
+    }
+
+    function renderSpeakerTabsAndSheet() {
+      const spks = ensureSpeakers();
+      renderedSpeakersKey = spks.join("\0");
+      const tabBar = document.getElementById("tab-bar");
+      const panel = document.getElementById("controls-panel");
+      tabBar.innerHTML = "";
+      panel.innerHTML = "";
+
+      spks.forEach((spk, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tab-btn";
+        btn.setAttribute("role", "tab");
+        btn.id = `tab-${i}`;
+        btn.textContent = spk;
+        btn.setAttribute("aria-selected", spk === activeSpeaker ? "true" : "false");
+        btn.tabIndex = spk === activeSpeaker ? 0 : -1;
+        btn.addEventListener("click", () => {
+          activeSpeaker = spk;
+          renderSpeakerTabsAndSheet();
+        });
+        btn.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+            e.preventDefault();
+            const next = (i + (e.key === "ArrowRight" ? 1 : -1) + spks.length) % spks.length;
+            activeSpeaker = spks[next];
+            renderSpeakerTabsAndSheet();
+            document.getElementById(`tab-${next}`)?.focus();
+          }
+        });
+        tabBar.appendChild(btn);
+      });
+
+      if (!activeSpeaker) return;
+      const prof = state.cast[activeSpeaker];
+      panel.setAttribute("aria-labelledby", `tab-${spks.indexOf(activeSpeaker)}`);
+
+      const head = document.createElement("div");
+      head.className = "sheet-head";
+      const pGroup = document.createElement("div");
+      pGroup.className = "preset-group";
+      for (const presetName of Object.keys(state.archetypes)) {
+        const pb = document.createElement("button");
+        pb.type = "button";
+        pb.className = "preset-btn";
+        pb.dataset.preset = presetName;
+        pb.textContent = presetName;
+        pb.setAttribute("aria-pressed", matchesPreset(prof, state.archetypes[presetName]) ? "true" : "false");
+        pb.addEventListener("click", () => {
+          state.cast[activeSpeaker] = { ...state.archetypes[presetName], name: activeSpeaker };
+          renderSpeakerTabsAndSheet();
+        });
+        pGroup.appendChild(pb);
+      }
+      head.appendChild(pGroup);
+      panel.appendChild(head);
+
+      for (const spec of SLIDERS) {
+        panel.appendChild(buildSlider(activeSpeaker, spec, prof[spec.key] ?? 0));
+      }
+
+      const det = document.createElement("details");
+      const sum = document.createElement("summary");
+      sum.textContent = "Neural blend";
+      const adv = document.createElement("div");
+      adv.className = "adv-body";
+      for (const spec of ADV_SLIDERS) {
+        adv.appendChild(buildSlider(activeSpeaker, spec, prof[spec.key] ?? 0));
+      }
+      const accId = `acc-${activeSpeaker.replace(/\W+/g, "_")}`;
+      const accRow = document.createElement("div");
+      accRow.className = "select-row";
+      const accLbl = document.createElement("label");
+      accLbl.htmlFor = accId;
+      accLbl.textContent = "Accent";
+      const accSel = document.createElement("select");
+      accSel.id = accId;
+      for (const a of state.accents) {
+        const o = document.createElement("option");
+        o.value = a;
+        o.textContent = a;
+        if ((prof.accent || "american") === a) o.selected = true;
+        accSel.appendChild(o);
+      }
+      accSel.addEventListener("change", () => {
+        state.cast[activeSpeaker].accent = accSel.value;
+        updatePresetButtons();
+      });
+      accRow.append(accLbl, accSel);
+      adv.appendChild(accRow);
+      det.append(sum, adv);
+      panel.appendChild(det);
     }
 
     function renderLineList() {
@@ -742,125 +870,164 @@ HTML_PAGE = r"""<!doctype html>
         li.className = "line-item";
         li.dataset.index = ln.index;
 
-        const pill = document.createElement("span");
-        pill.className = "spk-pill";
-        pill.textContent = ln.character;
+        const spk = document.createElement("span");
+        spk.className = "line-spk";
+        spk.textContent = ln.character;
+        spk.title = ln.character;
 
         const txt = document.createElement("span");
         txt.className = "line-text";
         txt.textContent = ln.text;
 
+        const ops = document.createElement("div");
+        ops.className = "line-ops";
+
+        const num = document.createElement("span");
+        num.className = "line-num";
+        num.textContent = ln.median_f0_hz > 0
+          ? `${ln.median_f0_hz.toFixed(0)} Hz · ${ln.dur_s.toFixed(1)}s`
+          : `${ln.dur_s.toFixed(1)}s`;
+
         const playBtn = document.createElement("button");
         playBtn.type = "button";
+        playBtn.className = "ghost";
         playBtn.textContent = "Play";
-        playBtn.setAttribute("aria-label", `Play line ${ln.index + 1} by ${ln.character}`);
+        playBtn.setAttribute("aria-label", `Play line ${ln.index + 1}`);
         playBtn.addEventListener("click", () => {
           sceneAudio.pause();
+          setActiveLine(ln.index);
           lineAudio.src = `/audio/line/${ln.index}?v=${state.version}`;
-          lineAudio.play();
+          lineAudio.play().catch(() => {});
         });
 
         const renBtn = document.createElement("button");
         renBtn.type = "button";
-        renBtn.textContent = "Re-render";
-        renBtn.setAttribute("aria-label", `Re-render line ${ln.index + 1} by ${ln.character}`);
+        renBtn.className = "ghost";
+        renBtn.textContent = "Render";
+        renBtn.setAttribute("aria-label", `Re-render line ${ln.index + 1}`);
         renBtn.addEventListener("click", () => renderSingleLine(ln.index, ln.character, ln.text, renBtn));
 
-        const meta = document.createElement("div");
-        meta.className = "line-meta";
-        meta.textContent = `F0 ${ln.median_f0_hz.toFixed(0)} Hz · ${ln.dur_s.toFixed(2)}s (${ln.latency_ms.toFixed(0)} ms, ${ln.rtf.toFixed(1)}× RT) · [${ln.start_s.toFixed(2)}s–${ln.end_s.toFixed(2)}s]`;
-
-        li.append(pill, txt, playBtn, renBtn, meta);
+        ops.append(num, playBtn, renBtn);
+        li.append(spk, txt, ops);
         ul.appendChild(li);
       }
     }
 
     async function renderFullScene() {
+      showError("");
       renderAllBtn.disabled = true;
-      setStatus("Rendering full scene on AMD XDNA 2 NPU…");
+      renderAllBtn.textContent = "Rendering…";
       try {
+        ensureSpeakers();
         const res = await fetch("/api/render", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ script: scriptInput.value, cast: state.cast }),
         });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         state.lines = data.lines;
         state.cast = data.cast;
         state.version = data.version;
         sceneAudio.src = `/audio/scene?v=${state.version}`;
         document.getElementById("download-scene").href = `/audio/scene?v=${state.version}`;
+        timingEl.textContent = `${data.scene_dur_s}s · ${data.render_ms} ms (${data.rtf}×)`;
         renderLineList();
-        renderCastCards();
-        setStatus(`Rendered ${data.scene_dur_s}s full scene in ${data.render_ms} ms (${data.rtf}× RT).`);
+        renderSpeakerTabsAndSheet();
         sceneAudio.play().catch(() => {});
       } catch (err) {
-        setStatus(`Render error: ${err}`);
+        showError(`Render failed: ${err.message || err}`);
       } finally {
         renderAllBtn.disabled = false;
+        renderAllBtn.textContent = "Render";
       }
     }
 
     async function renderSingleLine(index, speaker, text, btn) {
+      showError("");
       btn.disabled = true;
-      setStatus(`Re-rendering line ${index + 1} [${speaker}]…`);
       try {
         const res = await fetch("/api/render_line", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ index, speaker, text, profile: state.cast[speaker], script: scriptInput.value }),
         });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         state.lines = data.lines;
         state.version = data.version;
         sceneAudio.src = `/audio/scene?v=${state.version}`;
         document.getElementById("download-scene").href = `/audio/scene?v=${state.version}`;
+        timingEl.textContent = `${data.scene_dur_s}s · ${data.render_ms} ms`;
         renderLineList();
-        setStatus(`Re-rendered [${speaker}] in ${data.render_ms} ms — playing line.`);
+        setActiveLine(index);
         lineAudio.src = `/audio/line/${index}?v=${state.version}`;
         lineAudio.play().catch(() => {});
       } catch (err) {
-        setStatus(`Line render error: ${err}`);
+        showError(`Line render failed: ${err.message || err}`);
       } finally {
         btn.disabled = false;
       }
     }
 
-    // Highlight active speaker line during full-scene playback
+    lineAudio.addEventListener("ended", () => setActiveLine(-1));
+
     sceneAudio.addEventListener("timeupdate", () => {
       const t = sceneAudio.currentTime;
       for (const el of document.querySelectorAll(".line-item")) {
         const ln = state.lines[Number(el.dataset.index)];
-        const on = ln && t >= ln.start_s && t <= ln.end_s + 0.05;
-        el.classList.toggle("active", Boolean(on));
+        el.classList.toggle("active", Boolean(ln && t >= ln.start_s && t <= ln.end_s + 0.05));
+      }
+    });
+
+    sceneAudio.addEventListener("ended", () => setActiveLine(-1));
+
+    scriptInput.addEventListener("input", () => {
+      const spks = ensureSpeakers();
+      if (spks.join("\0") !== renderedSpeakersKey) {
+        renderSpeakerTabsAndSheet();
+      }
+    });
+
+    scriptInput.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        renderFullScene();
       }
     });
 
     renderAllBtn.addEventListener("click", renderFullScene);
-    document.getElementById("sync-cast-btn").addEventListener("click", () => {
-      renderCastCards();
-      setStatus("Synced character list from script.");
-    });
-    document.getElementById("export-json-btn").addEventListener("click", async () => {
+
+    const exportBtn = document.getElementById("export-json-btn");
+    exportBtn.addEventListener("click", async () => {
       try {
-        await navigator.clipboard.writeText(JSON.stringify(state.cast, null, 2));
-        setStatus("Copied cast voice-layer JSON to clipboard!");
+        const spks = parseSpeakers(scriptInput.value);
+        const out = {};
+        for (const s of spks) if (state.cast[s]) out[s] = state.cast[s];
+        await navigator.clipboard.writeText(JSON.stringify(out, null, 2));
+        exportBtn.textContent = "Copied";
+        setTimeout(() => { exportBtn.textContent = "Copy cast JSON"; }, 1200);
       } catch {
-        setStatus("Cast profiles also saved automatically to cast_profiles.json in your studio output directory.");
+        showError("Clipboard unavailable — cast_profiles.json is written next to the output WAV.");
       }
     });
 
     async function init() {
-      const res = await fetch("/api/state");
-      const data = await res.json();
-      state = data;
-      document.getElementById("backend-badge").textContent = data.backend;
-      scriptInput.value = data.script;
-      sceneAudio.src = `/audio/scene?v=${data.version}`;
-      document.getElementById("download-scene").href = `/audio/scene?v=${data.version}`;
-      renderCastCards();
-      renderLineList();
-      setStatus(`Loaded ${data.lines.length} pre-rendered lines (${data.scene_dur_s}s). Tweak any slider and hit Re-render or Render Full Scene!`);
+      try {
+        const res = await fetch("/api/state");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        state = data;
+        document.getElementById("backend-meta").textContent = data.backend.toLowerCase().includes("npu") ? "xdna 2 npu" : "cpu";
+        scriptInput.value = data.script;
+        sceneAudio.src = `/audio/scene?v=${data.version}`;
+        document.getElementById("download-scene").href = `/audio/scene?v=${data.version}`;
+        timingEl.textContent = `${data.scene_dur_s}s`;
+        renderSpeakerTabsAndSheet();
+        renderLineList();
+      } catch (err) {
+        showError(`Failed to load studio state: ${err.message || err}`);
+      }
     }
     init();
   </script>
