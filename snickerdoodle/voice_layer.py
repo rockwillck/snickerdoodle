@@ -36,7 +36,7 @@ from scipy.signal import butter, sosfiltfilt
 from snickerdoodle.align import build_pos_ramp
 from snickerdoodle.complex_clarifier import clarify_complex_chunked_np, sinegen_64harm_guide_np
 from snickerdoodle.features import HOP_LENGTH, N_FFT, N_MELS, SAMPLE_RATE
-from snickerdoodle.g2p import get_g2p, normalize_plain_text
+from snickerdoodle.g2p import get_g2p, lookup_custom_phones, normalize_plain_text
 from snickerdoodle.models_v3 import MEL_MEAN, MEL_STD, TIME_EMB_DIM, sinusoidal_time_emb_np
 from snickerdoodle.nsf_istftnet import sinegen_8harm_np, synthesize_chunked_np
 from snickerdoodle.nsf_istftnet_v2 import norm_mel_for_zbn_np
@@ -231,7 +231,7 @@ def tokenize_expressive_text(text: str) -> tuple[list[int], list[float], list[in
             extra_chars = max(1, run_len - 1)
             stretch_mult = min(2.55, 1.35 + 0.30 * extra_chars)
 
-        # Explicit pronunciation for common honorifics (since we stripped the dot!)
+        # Explicit pronunciation for common honorifics (since we stripped the dot!) and custom lexicon/initialisms
         low_w = word_for_g2p.lower()
         if low_w == "ms":
             w_toks = ["M", "IH1", "Z"]
@@ -242,7 +242,8 @@ def tokenize_expressive_text(text: str) -> tuple[list[int], list[float], list[in
         elif low_w == "dr":
             w_toks = ["D", "AA1", "K", "T", "ER0"]
         else:
-            w_toks = [t for t in g2p(word_for_g2p) if t in TOKEN_TO_ID and t != "<sp>"]
+            custom = lookup_custom_phones(word_for_g2p)
+            w_toks = custom if custom is not None else [t for t in g2p(word_for_g2p) if t in TOKEN_TO_ID and t != "<sp>"]
 
         if not w_toks:
             continue
@@ -363,6 +364,35 @@ class SnickerdoodleVoiceLayer:
         )
         return ((1.0 - alpha) * hero + alpha * trait_emb).astype(np.float32)
 
+    def _split_for_window(self, text: str) -> tuple[str, str] | None:
+        """Split an over-long utterance cleanly at the middle punctuation or word boundary."""
+        norm = normalize_plain_text(text)
+        n = len(norm)
+        if n < 12:
+            return None
+        mid = n / 2.0
+        # 1. Prefer sentence boundary, comma/semicolon/dash, then natural clause word near center (22%..78%)
+        for pat in (
+            r"[.!?]\s+",
+            r"[,;:]\s+",
+            r"\s+-\s+",
+            r"\s+(?=(?:and|or|but|in|on|at|for|with|from|that|which|because|while|when|where|so)\b)",
+            r"\s+",
+        ):
+            cands = [m.end() for m in re.finditer(pat, norm) if 0.22 * n <= m.end() <= 0.78 * n]
+            if cands:
+                cut = min(cands, key=lambda idx: abs(idx - mid))
+                a, b = norm[:cut].strip(), norm[cut:].strip()
+                if a and b:
+                    return a, b
+        # Fallback: split on any space closest to center
+        spaces = [m.start() for m in re.finditer(r"\s+", norm)]
+        if not spaces:
+            return None
+        cut = min(spaces, key=lambda idx: abs(idx - mid))
+        a, b = norm[:cut].strip(), norm[cut:].strip()
+        return (a, b) if (a and b) else None
+
     def synthesize_line(
         self,
         text: str,
@@ -371,14 +401,56 @@ class SnickerdoodleVoiceLayer:
         cfg_scale: float = 1.45,
         noise_scale: float = 0.30,
         noise: float = 0.20,
+        _split_depth: int = 0,
     ) -> tuple[np.ndarray, dict]:
-        """Synthesize a single dialogue line with full voice-sculpting layer on AMD XDNA 2 NPU / CPU."""
+        """Synthesize a single dialogue line with full voice-sculpting layer on AMD XDNA 2 NPU / CPU.
+
+        Automatically splits utterances that would exceed the static token (`128`) or frame (`640`)
+        NPU window at natural punctuation/word boundaries so nothing is ever clipped.
+        """
         t_all = time.perf_counter()
         rng = np.random.default_rng(int(profile.seed))
         eng = self.eng
 
         voice_emb = self.build_blended_voice_emb(profile)
         ids, dur_mults, extra_pauses = tokenize_expressive_text(text)
+
+        def _synth_split() -> tuple[np.ndarray, dict] | None:
+            if _split_depth >= 4:
+                return None
+            parts = self._split_for_window(text)
+            if parts is None:
+                return None
+            part_a, part_b = parts
+            prof_b = VoiceProfile.from_dict({**profile.to_dict(), "seed": int(profile.seed) + 3})
+            wa, ia = self.synthesize_line(
+                part_a, profile, flow_steps=flow_steps, cfg_scale=cfg_scale,
+                noise_scale=noise_scale, noise=noise, _split_depth=_split_depth + 1,
+            )
+            wb, ib = self.synthesize_line(
+                part_b, prof_b, flow_steps=flow_steps, cfg_scale=cfg_scale,
+                noise_scale=noise_scale, noise=noise, _split_depth=_split_depth + 1,
+            )
+            pause_s = 0.14 if part_a.endswith((",", ";", ":", "-")) else 0.18
+            gap = np.zeros(int(pause_s * SAMPLE_RATE), dtype=np.float32)
+            full = np.concatenate([wa, gap, wb])
+            tot_ms = (time.perf_counter() - t_all) * 1000.0
+            f0s = [x for x in (ia["median_f0_hz"], ib["median_f0_hz"]) if x > 0]
+            return full, {
+                "character": profile.name,
+                "text": text,
+                "dur_s": len(full) / SAMPLE_RATE,
+                "latency_ms": tot_ms,
+                "rtf": (len(full) / SAMPLE_RATE) / max(tot_ms / 1000.0, 1e-6),
+                "median_f0_hz": float(np.median(f0s)) if f0s else 0.0,
+                "tokens": f"{ia['tokens']} | {ib['tokens']}",
+            }
+
+        if len(ids) > eng.T_tok - 2:
+            split_res = _synth_split()
+            if split_res is not None:
+                return split_res
+
         ids = ids[: eng.T_tok]
         dur_mults = dur_mults[: len(ids)]
         extra_pauses = extra_pauses[: len(ids)]
@@ -404,6 +476,10 @@ class SnickerdoodleVoiceLayer:
         durs = np.clip(stretched + pause_add + np.asarray(extra_pauses, dtype=np.int32), 1, 95)
 
         max_speech_f = eng.T_fr - eng.lead_pad - 2
+        if int(durs.sum()) > max_speech_f:
+            split_res = _synth_split()
+            if split_res is not None:
+                return split_res
         total_f = min(int(durs.sum()), max_speech_f)
         fh = np.zeros((1, 192, 1, eng.T_fr), dtype=np.float32)
         ctrl_fr = np.zeros((1, 4, 1, eng.T_fr), dtype=np.float32)

@@ -17,14 +17,15 @@ import soundfile as sf
 
 from snickerdoodle.align import build_pos_ramp
 from snickerdoodle.features import SAMPLE_RATE
-from snickerdoodle.g2p import text_to_ids
+from snickerdoodle.g2p import normalize_plain_text, text_to_ids
 from snickerdoodle.runtime import create_session, vocos_istft
 from snickerdoodle.vocab import PAD_ID
 
 
 def split_into_sentences(text: str, max_chars: int = 160) -> list[str]:
-    """Split arbitrary plain text into natural sentence chunks fitting the static token bucket."""
-    parts = [s.strip() for s in re.split(r"(?<=[.!?])\s+", text.strip()) if s.strip()]
+    """Split arbitrary plain text into natural sentence chunks fitting the static token/frame bucket."""
+    norm = normalize_plain_text(text)
+    parts = [s.strip() for s in re.split(r"(?<=[.!?])\s+", norm) if s.strip()]
     chunks: list[str] = []
     for p in parts:
         if len(p) <= max_chars:
@@ -42,7 +43,7 @@ def split_into_sentences(text: str, max_chars: int = 160) -> list[str]:
                     buf = s
             if buf:
                 chunks.append(buf)
-    return chunks or [text.strip()]
+    return chunks or [norm]
 
 
 class SnickerdoodleV1:
