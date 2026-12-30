@@ -1,0 +1,24 @@
+{
+  "name": "Snickerdoodle v3-ZBN (100% Original NPU-Native Expressive TTS)",
+  "provenance": "100% original from-scratch architecture & weights; 0% third-party pretrained weights; commercially clean",
+  "sample_rate": 24000,
+  "tok_bucket": 128,
+  "frame_bucket": 640,
+  "lead_pad": 8,
+  "g3_chunk_mel": 32,
+  "g3_pad_mel": 6,
+  "g3_sine_harmonics": 32,
+  "g3_sine_amp": 0.32,
+  "g3_noise_std_voiced": 0.0012,
+  "g4_chunk_t": 64,
+  "g4_pad_t": 8,
+  "g4_mode": "complex_v2",
+  "graphs_qdq_int8": {
+    "g1_director": "g1_director_t128.qdq_int8.onnx",
+    "g2a_prosody": "g2a_prosody_t128.qdq_int8.onnx",
+    "g2b_prosody": "g2b_prosody_f640.qdq_int8.onnx",
+    "g2b_flow": "g2b_flow_f640.qdq_int8.onnx",
+    "g3_vocoder": "g3_zbn_istftnet_t32.qdq_int8.onnx",
+    "g4_clarifier": "g4_complex_clarifier_t64.qdq_int8.onnx"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "Speaker A": {
+    "preset": "female",
+    "pitch_st": 0.0,
+    "formant_ratio": 1.0,
+    "expressivity": 1.08,
+    "pause_after_ms": 280
+  },
+  "Speaker B": {
+    "preset": "male",
+    "pitch_st": -6.8,
+    "formant_ratio": 0.85,
+    "warmth_db": 2.8,
+    "speed": 0.94,
+    "pause_after_ms": 340
+  }
+}

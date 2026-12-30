@@ -1,0 +1,3 @@
+[Speaker A] "Wait, seriously? You actually got that running on the first try?"
+[Speaker B] "No way! And it runs right on the NPU too."
+[Speaker A] "Finally... what a ridiculously long day that was."

@@ -1,0 +1,42 @@
+# Virtual environments & Python caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Datasets, training checkpoints, and temporary outputs
+data/
+checkpoints/
+benchmarks/
+snickerdoodle_studio_out/
+*.pt
+*.pth
+*.wav
+*.mp3
+*.flac
+*.png
+*.npz
+*.npy
+*.onnx
+*.log
+original-info-signature.txt
+original-model-signature.txt
+
+# Ignore all exports EXCEPT the 100%-original 28.81 MiB deployable QDQ INT8 runtime bundle
+exports/*
+!exports/snickerdoodle_v3_zbn/
+exports/snickerdoodle_v3_zbn/*
+!exports/snickerdoodle_v3_zbn/config.json
+!exports/snickerdoodle_v3_zbn/g1_director_t128.qdq_int8.onnx
+!exports/snickerdoodle_v3_zbn/g2a_prosody_t128.qdq_int8.onnx
+!exports/snickerdoodle_v3_zbn/g2b_prosody_f640.qdq_int8.onnx
+!exports/snickerdoodle_v3_zbn/g2b_flow_f640.qdq_int8.onnx
+!exports/snickerdoodle_v3_zbn/g3_zbn_istftnet_t32.qdq_int8.onnx
+!exports/snickerdoodle_v3_zbn/g4_complex_clarifier_t64.qdq_int8.onnx
+!exports/snickerdoodle_v3_zbn/g1_emb_table.npy
+!exports/snickerdoodle_v3_zbn/g2_emb_table.npy
+!exports/snickerdoodle_v3_zbn/hero_voice_emb.npy
+!exports/snickerdoodle_v3_zbn/voice_projector.npz
