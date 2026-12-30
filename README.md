@@ -1,11 +1,10 @@
 # Snickerdoodle
+A from-scratch Text-to-Speech Model. <26M parameters across 4 graphs, with the largest graph having 8M parameters. AMD XDNA 2.0 native.
 
-**100% original, from-scratch, AMD XDNA 2 NPU-native & portable CPU expressive Text-to-Speech (`28.81 MiB` QDQ INT8).**
-
-Snickerdoodle generates expressive, studio-clean `24 kHz` speech directly from **pure plain English text**—no paralinguistic tags, no external pretrained TTS checkpoints (`0%` third-party model weights), and commercially clean data provenance (`Apache-2.0` / `CC-BY-4.0` / `CC0` / `MIT`).
+Snickerdoodle generates expressive, clean `24 kHz` speech directly from **pure plain English text**. No paralinguistic tags, no external pretrained TTS checkpoints, and commercially clean data provenance (`Apache-2.0` / `CC-BY-4.0` / `CC0` / `MIT`).
 
 - **Ultra-compact:** **`28.81 MiB` total** across all 6 QDQ INT8 ONNX graphs + embeddings (included right in this repo under `exports/snickerdoodle_v3_zbn/`).
-- **Fast on AMD XDNA 2 NPU & portable everywhere:** **`7.4×` real-time** end-to-end on AMD Ryzen AI XDNA 2 NPU (`VitisAIExecutionProvider`) and **`6.8×` real-time** on plain CPU (`--cpu`, no NPU required).
+- **Fast everywhere, faster on AMD XDNA 2 NPU, and portable everywhere:** **`7.4×` real-time** end-to-end on AMD Ryzen AI XDNA 2 NPU (`VitisAIExecutionProvider`) and **`6.8×` real-time** on plain CPU (`--cpu`, no NPU required).
 - **Automatic expressivity from plain text:** Punctuation (`!`, `?`, `...`), phrasing, and intentional letter stretches (`Mommmm`, `Pleaseeee`) automatically drive emotion, tempo, sighs, rising questions, pauses, and emphasis.
 - **Voice Sculpting Layer & Multi-Character Scripts:** Two clean base presets (`female` and `male`) plus live acoustic controls (pitch register, vocal-tract formant scaling, dynamics, warmth, presence, breathiness, speed, and optional neural trait/accent blending) accessible via CLI, Python API, or the built-in interactive web studio.
 
