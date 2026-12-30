@@ -10,6 +10,12 @@ from snickerdoodle.vocab import BOS_ID, EOS_ID, SP_ID, TOKEN_TO_ID, UNK_ID
 
 _G2P = None
 
+# Custom CMUdict overrides for words absent from CMUdict (prevents OOV mispronunciations)
+_CUSTOM_LEXICON: dict[str, list[list[str]]] = {
+    "snickerdoodle": [["S", "N", "IH1", "K", "ER0", "D", "UW2", "D", "AH0", "L"]],
+    "snickerdoodles": [["S", "N", "IH1", "K", "ER0", "D", "UW2", "D", "AH0", "L", "Z"]],
+}
+
 
 def _ensure_nltk():
     for pkg, path in [
@@ -29,6 +35,8 @@ def get_g2p():
         from g2p_en import G2p
 
         _G2P = G2p()
+        if hasattr(_G2P, "cmu") and isinstance(_G2P.cmu, dict):
+            _G2P.cmu.update(_CUSTOM_LEXICON)
     return _G2P
 
 

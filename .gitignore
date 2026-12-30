@@ -18,6 +18,8 @@ snickerdoodle_studio_out/
 *.mp3
 *.flac
 *.png
+!assets/*.png
+!assets/*.mp4
 *.npz
 *.npy
 *.onnx
